@@ -7,6 +7,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import Logo from "./Logo";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -38,12 +39,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-secondary font-bold text-white">
-              N
-            </div>
-            <span className="text-lg font-semibold">Nexa</span>
-          </div>
+          <Logo onClick={onClose} />
           <button
             onClick={onClose}
             className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-text lg:hidden"
