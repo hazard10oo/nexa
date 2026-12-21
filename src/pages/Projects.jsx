@@ -1,19 +1,36 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import useData from "../hooks/useData";
 import SearchInput from "../components/ui/SearchInput";
 import FilterDropdown from "../components/ui/FilterDropdown";
 import StatusBadge from "../components/ui/StatusBadge";
 import ProgressBar from "../components/ui/ProgressBar";
+import Modal from "../components/ui/Modal";
+import ProjectForm from "../components/ProjectForm";
 import { projectStatuses } from "../data/constants";
 import { formatDate } from "../utils/formatDate";
 
 function Projects() {
-  const { projects, clients } = useData();
+  const { projects, setProjects, clients } = useData();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const getClientName = (clientId) =>
     clients.find((client) => client.id === clientId)?.name ?? "Unknown client";
+
+  const handleAddProject = (formValues) => {
+    const nextId = Math.max(0, ...projects.map((project) => project.id)) + 1;
+
+    const newProject = {
+      ...formValues,
+      id: nextId,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+
+    setProjects((prev) => [newProject, ...prev]);
+    setIsFormOpen(false);
+  };
 
   const filteredProjects = projects.filter((project) => {
     const matchesSearch = project.name
@@ -45,6 +62,13 @@ function Projects() {
         <p className="text-sm text-muted sm:ml-auto">
           {filteredProjects.length} of {projects.length} projects
         </p>
+        <button
+          onClick={() => setIsFormOpen(true)}
+          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-secondary"
+        >
+          <Plus size={16} />
+          New Project
+        </button>
       </div>
 
       <div className="rounded-xl border border-surface bg-card">
@@ -102,6 +126,17 @@ function Projects() {
           </div>
         )}
       </div>
+
+      {isFormOpen && (
+        <Modal title="New Project" onClose={() => setIsFormOpen(false)}>
+          <ProjectForm
+            clients={clients}
+            submitLabel="Create project"
+            onSubmit={handleAddProject}
+            onCancel={() => setIsFormOpen(false)}
+          />
+        </Modal>
+      )}
     </div>
   );
 }
