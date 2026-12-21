@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, Search, Bell, ChevronDown, Settings } from "lucide-react";
 
-const pageTitles: Record<string, string> = {
+const pageTitles = {
   "/": "Dashboard",
   "/projects": "Projects",
   "/tasks": "Tasks",
@@ -10,11 +10,7 @@ const pageTitles: Record<string, string> = {
   "/settings": "Settings",
 };
 
-interface HeaderProps {
-  onMenuClick: () => void;
-}
-
-function Header({ onMenuClick }: HeaderProps) {
+function Header({ onMenuClick }) {
   const { pathname } = useLocation();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 

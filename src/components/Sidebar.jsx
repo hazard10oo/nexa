@@ -17,12 +17,7 @@ const navItems = [
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
-interface SidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-function Sidebar({ isOpen, onClose }: SidebarProps) {
+function Sidebar({ isOpen, onClose }) {
   return (
     <>
       {isOpen && (

@@ -1,11 +1,6 @@
 import { Link } from "react-router-dom";
 
-interface LogoProps {
-  showText?: boolean;
-  onClick?: () => void;
-}
-
-function Logo({ showText = true, onClick }: LogoProps) {
+function Logo({ showText = true, onClick }) {
   return (
     <Link
       to="/"
