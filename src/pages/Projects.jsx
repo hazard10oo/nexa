@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import useData from "../hooks/useData";
 import SearchInput from "../components/ui/SearchInput";
 import FilterDropdown from "../components/ui/FilterDropdown";
@@ -15,6 +15,7 @@ function Projects() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
 
   const getClientName = (clientId) =>
     clients.find((client) => client.id === clientId)?.name ?? "Unknown client";
@@ -30,6 +31,17 @@ function Projects() {
 
     setProjects((prev) => [newProject, ...prev]);
     setIsFormOpen(false);
+  };
+
+  const handleEditProject = (formValues) => {
+    setProjects((prev) =>
+      prev.map((project) =>
+        project.id === editingProject.id
+          ? { ...project, ...formValues }
+          : project,
+      ),
+    );
+    setEditingProject(null);
   };
 
   const filteredProjects = projects.filter((project) => {
@@ -84,6 +96,9 @@ function Projects() {
                   <th scope="col" className="px-5 py-3 font-medium">
                     Project
                   </th>
+                  <th scope="col" className="px-5 py-3">
+                    <span className="sr-only">Actions</span>
+                  </th>
                   <th scope="col" className="px-5 py-3 font-medium">
                     Client
                   </th>
@@ -119,6 +134,15 @@ function Projects() {
                     <td className="w-48 px-5 py-4">
                       <ProgressBar value={project.progress} />
                     </td>
+                    <td className="px-5 py-4">
+                      <button
+                        onClick={() => setEditingProject(project)}
+                        className="rounded-lg p-2 text-muted transition-colors hover:bg-surface hover:text-text"
+                        aria-label={`Edit ${project.name}`}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -134,6 +158,17 @@ function Projects() {
             submitLabel="Create project"
             onSubmit={handleAddProject}
             onCancel={() => setIsFormOpen(false)}
+          />
+        </Modal>
+      )}
+      {editingProject && (
+        <Modal title="Edit Project" onClose={() => setEditingProject(null)}>
+          <ProjectForm
+            clients={clients}
+            initialValues={editingProject}
+            submitLabel="Save changes"
+            onSubmit={handleEditProject}
+            onCancel={() => setEditingProject(null)}
           />
         </Modal>
       )}
