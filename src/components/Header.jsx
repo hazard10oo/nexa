@@ -14,7 +14,7 @@ function Header({ onMenuClick }) {
   const { pathname } = useLocation();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-  const title = pageTitles[pathname] ?? "Nexa";
+  const title = pageTitles[`/${pathname.split("/")[1]}`] ?? "Nexa";
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-surface bg-bg/80 px-4 backdrop-blur sm:px-6">

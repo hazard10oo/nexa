@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import useData from "../hooks/useData";
 import SearchInput from "../components/ui/SearchInput";
 import FilterDropdown from "../components/ui/FilterDropdown";
@@ -7,15 +8,17 @@ import StatusBadge from "../components/ui/StatusBadge";
 import ProgressBar from "../components/ui/ProgressBar";
 import Modal from "../components/ui/Modal";
 import ProjectForm from "../components/ProjectForm";
+import ConfirmationDialog from "../components/ui/ConfirmationDialog";
 import { projectStatuses } from "../data/constants";
 import { formatDate } from "../utils/formatDate";
 
 function Projects() {
-  const { projects, setProjects, clients } = useData();
+  const { projects, setProjects, setTasks, clients } = useData();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [projectToDelete, setProjectToDelete] = useState(null);
 
   const getClientName = (clientId) =>
     clients.find((client) => client.id === clientId)?.name ?? "Unknown client";
@@ -42,6 +45,16 @@ function Projects() {
       ),
     );
     setEditingProject(null);
+  };
+
+  const handleDeleteProject = () => {
+    setProjects((prev) =>
+      prev.filter((project) => project.id !== projectToDelete.id),
+    );
+    setTasks((prev) =>
+      prev.filter((task) => task.projectId !== projectToDelete.id),
+    );
+    setProjectToDelete(null);
   };
 
   const filteredProjects = projects.filter((project) => {
@@ -117,7 +130,12 @@ function Projects() {
                 {filteredProjects.map((project) => (
                   <tr key={project.id} className="hover:bg-surface/40">
                     <td className="px-5 py-4">
-                      <p className="font-medium">{project.name}</p>
+                      <Link
+                        to={`/projects/${project.id}`}
+                        className="font-medium transition-colors hover:text-highlight"
+                      >
+                        {project.name}
+                      </Link>
                       <p className="max-w-xs truncate text-muted">
                         {project.description}
                       </p>
@@ -135,13 +153,22 @@ function Projects() {
                       <ProgressBar value={project.progress} />
                     </td>
                     <td className="px-5 py-4">
-                      <button
-                        onClick={() => setEditingProject(project)}
-                        className="rounded-lg p-2 text-muted transition-colors hover:bg-surface hover:text-text"
-                        aria-label={`Edit ${project.name}`}
-                      >
-                        <Pencil size={16} />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setEditingProject(project)}
+                          className="rounded-lg p-2 text-muted transition-colors hover:bg-surface hover:text-text"
+                          aria-label={`Edit ${project.name}`}
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => setProjectToDelete(project)}
+                          className="rounded-lg p-2 text-muted transition-colors hover:bg-red-500/15 hover:text-red-400"
+                          aria-label={`Delete ${project.name}`}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -171,6 +198,14 @@ function Projects() {
             onCancel={() => setEditingProject(null)}
           />
         </Modal>
+      )}
+      {projectToDelete && (
+        <ConfirmationDialog
+          title="Delete project"
+          message={`Are you sure you want to delete "${projectToDelete.name}"? Its tasks will be deleted too. This cannot be undone.`}
+          onConfirm={handleDeleteProject}
+          onCancel={() => setProjectToDelete(null)}
+        />
       )}
     </div>
   );
