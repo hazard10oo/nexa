@@ -4,7 +4,8 @@ import useData from "../hooks/useData";
 import StatCard from "../components/ui/StatCard";
 import StatusBadge from "../components/ui/StatusBadge";
 import ProgressBar from "../components/ui/ProgressBar";
-import { taskStatuses } from "../data/constants";
+import DonutChart from "../components/ui/DonutChart";
+import { taskStatusColors, taskStatuses } from "../data/constants";
 import { formatDate } from "../utils/formatDate";
 import { countCreatedSince } from "../utils/countCreatedSince";
 
@@ -40,6 +41,17 @@ function Dashboard() {
 
   const getClientName = (clientId) =>
     clients.find((client) => client.id === clientId)?.name ?? "Unknown client";
+  const taskSegments = taskStatuses.map((status) => {
+    const count = tasks.filter((task) => task.status === status).length;
+
+    return {
+      label: status,
+      value: count,
+      color: taskStatusColors[status],
+      percent:
+        tasks.length === 0 ? 0 : Math.round((count / tasks.length) * 100),
+    };
+  });
 
   return (
     <div className="space-y-5">
@@ -105,26 +117,33 @@ function Dashboard() {
         <section className="card p-7">
           <h2 className="text-xl font-bold">Task Summary</h2>
 
-          <ul className="mt-5 space-y-5">
-            {taskStatuses.map((status) => {
-              const count = tasks.filter(
-                (task) => task.status === status,
-              ).length;
-              const percent =
-                tasks.length === 0
-                  ? 0
-                  : Math.round((count / tasks.length) * 100);
+          <div className="mt-6">
+            <DonutChart
+              segments={taskSegments}
+              total={tasks.length}
+              label="Total tasks"
+            />
+          </div>
 
-              return (
-                <li key={status}>
-                  <div className="mb-2 flex items-center justify-between text-sm">
-                    <span>{status}</span>
-                    <span className="tabular-nums text-muted">{count}</span>
-                  </div>
-                  <ProgressBar value={percent} />
-                </li>
-              );
-            })}
+          <ul className="mt-6 space-y-3">
+            {taskSegments.map((segment) => (
+              <li
+                key={segment.label}
+                className="flex items-center justify-between text-sm"
+              >
+                <span className="flex items-center gap-3">
+                  <span
+                    className="h-3 w-3 rounded-[4px]"
+                    style={{ backgroundColor: segment.color }}
+                    aria-hidden="true"
+                  />
+                  {segment.label}
+                </span>
+                <span className="tabular-nums text-muted">
+                  {segment.value} · {segment.percent}%
+                </span>
+              </li>
+            ))}
           </ul>
         </section>
       </div>
