@@ -10,7 +10,7 @@ function DashboardLayout() {
     <div className="min-h-screen">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      <div className="lg:pl-64">
+      <div className="lg:pl-[248px]">
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
         <main className="p-4 sm:p-6">
           <Outlet />
