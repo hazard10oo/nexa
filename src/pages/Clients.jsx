@@ -1,14 +1,20 @@
 import { useState } from "react";
+import { Pencil, Plus } from "lucide-react";
 import useData from "../hooks/useData";
 import FilterChips from "../components/ui/FilterChips";
 import StatusBadge from "../components/ui/StatusBadge";
 import Avatar from "../components/ui/Avatar";
 import LoadingState from "../components/ui/LoadingState";
 import ErrorState from "../components/ui/ErrorState";
+import Modal from "../components/ui/Modal";
+import ClientForm from "../components/ClientForm";
 
 function Clients() {
-  const { clients, clientsLoading, clientsError, reloadClients } = useData();
+  const { clients, setClients, clientsLoading, clientsError, reloadClients } =
+    useData();
   const [sourceFilter, setSourceFilter] = useState("All");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState(null);
 
   if (clientsLoading) {
     return <LoadingState message="Loading clients..." />;
@@ -17,6 +23,30 @@ function Clients() {
   if (clientsError) {
     return <ErrorState message={clientsError} onRetry={reloadClients} />;
   }
+
+  const handleAddClient = (formValues) => {
+    const nextId = Math.max(0, ...clients.map((client) => client.id)) + 1;
+
+    const newClient = {
+      ...formValues,
+      id: nextId,
+      image: "",
+      source: "local",
+    };
+
+    setClients((prev) => [newClient, ...prev]);
+    setSourceFilter("All");
+    setIsFormOpen(false);
+  };
+
+  const handleEditClient = (formValues) => {
+    setClients((prev) =>
+      prev.map((client) =>
+        client.id === editingClient.id ? { ...client, ...formValues } : client,
+      ),
+    );
+    setEditingClient(null);
+  };
 
   const sourceOptions = [
     { value: "All", label: "All", count: clients.length },
@@ -39,12 +69,22 @@ function Clients() {
 
   return (
     <div className="space-y-6">
-      <FilterChips
-        label="Filter by source"
-        options={sourceOptions}
-        value={sourceFilter}
-        onChange={setSourceFilter}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FilterChips
+          label="Filter by source"
+          options={sourceOptions}
+          value={sourceFilter}
+          onChange={setSourceFilter}
+        />
+
+        <button
+          onClick={() => setIsFormOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-primary px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-secondary"
+        >
+          <Plus size={15} />
+          New client
+        </button>
+      </div>
 
       <div className="card">
         {filteredClients.length === 0 ? (
@@ -64,6 +104,9 @@ function Clients() {
                   </th>
                   <th scope="col" className="px-6 py-4 font-medium">
                     Source
+                  </th>
+                  <th scope="col" className="px-6 py-4">
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
@@ -85,6 +128,15 @@ function Clients() {
                         label={client.source === "api" ? "API" : "Local"}
                       />
                     </td>
+                    <td className="px-6 py-4">
+                      <button
+                        onClick={() => setEditingClient(client)}
+                        className="rounded-lg p-2 text-muted transition-colors hover:bg-white/10 hover:text-text"
+                        aria-label={`Edit ${client.name}`}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -92,6 +144,27 @@ function Clients() {
           </div>
         )}
       </div>
+
+      {isFormOpen && (
+        <Modal title="New Client" onClose={() => setIsFormOpen(false)}>
+          <ClientForm
+            submitLabel="Add client"
+            onSubmit={handleAddClient}
+            onCancel={() => setIsFormOpen(false)}
+          />
+        </Modal>
+      )}
+
+      {editingClient && (
+        <Modal title="Edit Client" onClose={() => setEditingClient(null)}>
+          <ClientForm
+            initialValues={editingClient}
+            submitLabel="Save changes"
+            onSubmit={handleEditClient}
+            onCancel={() => setEditingClient(null)}
+          />
+        </Modal>
+      )}
     </div>
   );
 }
