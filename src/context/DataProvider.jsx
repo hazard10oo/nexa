@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { DataContext } from "./DataContext";
 import useLocalStorage from "../hooks/useLocalStorage";
-import { seedClients, seedProjects, seedTasks } from "../data/seed";
+import { fetchClients } from "../services/api";
+import { seedProjects, seedTasks } from "../data/seed";
 
 function DataProvider({ children }) {
   const [projects, setProjects] = useLocalStorage(
@@ -8,11 +10,62 @@ function DataProvider({ children }) {
     seedProjects,
   );
   const [tasks, setTasks] = useLocalStorage("nexa-tasks", seedTasks);
-  const [clients, setClients] = useLocalStorage("nexa-clients", seedClients);
+  const [clients, setClients] = useLocalStorage("nexa-clients-v2", []);
+  const [clientsFetched, setClientsFetched] = useLocalStorage(
+    "nexa-clients-fetched",
+    false,
+  );
+  const [clientsError, setClientsError] = useState(null);
+  const [fetchAttempt, setFetchAttempt] = useState(0);
+
+  useEffect(() => {
+    if (clientsFetched) return;
+
+    let ignore = false;
+
+    async function loadClients() {
+      try {
+        const apiClients = await fetchClients();
+        if (ignore) return;
+
+        setClients(apiClients);
+        setClientsFetched(true);
+      } catch {
+        if (!ignore) {
+          setClientsError(
+            "Could not load clients. Check your connection and try again.",
+          );
+        }
+      }
+    }
+
+    loadClients();
+
+    return () => {
+      ignore = true;
+    };
+  }, [clientsFetched, fetchAttempt, setClients, setClientsFetched]);
+
+  const clientsLoading = !clientsFetched && !clientsError;
+
+  const reloadClients = () => {
+    setClientsError(null);
+    setFetchAttempt((prev) => prev + 1);
+  };
 
   return (
     <DataContext.Provider
-      value={{ projects, setProjects, tasks, setTasks, clients, setClients }}
+      value={{
+        projects,
+        setProjects,
+        tasks,
+        setTasks,
+        clients,
+        setClients,
+        clientsLoading,
+        clientsError,
+        reloadClients,
+      }}
     >
       {children}
     </DataContext.Provider>
