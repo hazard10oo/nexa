@@ -1,19 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import useData from "../hooks/useData";
 import SearchInput from "../components/ui/SearchInput";
-import FilterDropdown from "../components/ui/FilterDropdown";
-import StatusBadge from "../components/ui/StatusBadge";
-import ProgressBar from "../components/ui/ProgressBar";
+import FilterChips from "../components/ui/FilterChips";
 import Modal from "../components/ui/Modal";
-import ProjectForm from "../components/ProjectForm";
 import ConfirmationDialog from "../components/ui/ConfirmationDialog";
+import ProjectCard from "../components/ProjectCard";
+import ProjectForm from "../components/ProjectForm";
 import { projectStatuses } from "../data/constants";
-import { formatDate } from "../utils/formatDate";
 
 function Projects() {
-  const { projects, setProjects, setTasks, clients } = useData();
+  const { projects, setProjects, tasks, setTasks, clients } = useData();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -22,6 +19,15 @@ function Projects() {
 
   const getClientName = (clientId) =>
     clients.find((client) => client.id === clientId)?.name ?? "Unknown client";
+
+  const getTaskCounts = (projectId) => {
+    const projectTasks = tasks.filter((task) => task.projectId === projectId);
+
+    return {
+      total: projectTasks.length,
+      done: projectTasks.filter((task) => task.status === "Completed").length,
+    };
+  };
 
   const handleAddProject = (formValues) => {
     const nextId = Math.max(0, ...projects.map((project) => project.id)) + 1;
@@ -57,6 +63,15 @@ function Projects() {
     setProjectToDelete(null);
   };
 
+  const statusOptions = [
+    { value: "All", label: "All", count: projects.length },
+    ...projectStatuses.map((status) => ({
+      value: status,
+      label: status,
+      count: projects.filter((project) => project.status === status).length,
+    })),
+  ];
+
   const filteredProjects = projects.filter((project) => {
     const matchesSearch = project.name
       .toLowerCase()
@@ -69,114 +84,55 @@ function Projects() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="sm:w-72">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Search projects..."
-          />
-        </div>
-        <FilterDropdown
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <FilterChips
           label="Filter by status"
-          allLabel="All statuses"
+          options={statusOptions}
           value={statusFilter}
           onChange={setStatusFilter}
-          options={projectStatuses}
         />
-        <p className="text-sm text-muted sm:ml-auto">
-          {filteredProjects.length} of {projects.length} projects
-        </p>
-        <button
-          onClick={() => setIsFormOpen(true)}
-          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-secondary"
-        >
-          <Plus size={16} />
-          New Project
-        </button>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="sm:w-64">
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search projects..."
+            />
+          </div>
+          <button
+            onClick={() => setIsFormOpen(true)}
+            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition-colors hover:bg-secondary"
+          >
+            <Plus size={16} />
+            New project
+          </button>
+        </div>
       </div>
 
-      <div className="rounded-xl border border-surface bg-card">
-        {filteredProjects.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted">
-            No projects match your search.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-surface text-muted">
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Project
-                  </th>
-                  <th scope="col" className="px-5 py-3">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Client
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Due date
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Status
-                  </th>
-                  <th scope="col" className="px-5 py-3 font-medium">
-                    Progress
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface">
-                {filteredProjects.map((project) => (
-                  <tr key={project.id} className="hover:bg-surface/40">
-                    <td className="px-5 py-4">
-                      <Link
-                        to={`/projects/${project.id}`}
-                        className="font-medium transition-colors hover:text-highlight"
-                      >
-                        {project.name}
-                      </Link>
-                      <p className="max-w-xs truncate text-muted">
-                        {project.description}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4">
-                      {getClientName(project.clientId)}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4">
-                      {formatDate(project.dueDate)}
-                    </td>
-                    <td className="px-5 py-4">
-                      <StatusBadge label={project.status} />
-                    </td>
-                    <td className="w-48 px-5 py-4">
-                      <ProgressBar value={project.progress} />
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => setEditingProject(project)}
-                          className="rounded-lg p-2 text-muted transition-colors hover:bg-surface hover:text-text"
-                          aria-label={`Edit ${project.name}`}
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        <button
-                          onClick={() => setProjectToDelete(project)}
-                          className="rounded-lg p-2 text-muted transition-colors hover:bg-red-500/15 hover:text-red-400"
-                          aria-label={`Delete ${project.name}`}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {filteredProjects.length === 0 ? (
+        <div className="card p-10 text-center text-sm text-muted">
+          No projects match your search.
+        </div>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {filteredProjects.map((project) => {
+            const { total, done } = getTaskCounts(project.id);
+
+            return (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                clientName={getClientName(project.clientId)}
+                taskTotal={total}
+                taskDone={done}
+                onEdit={() => setEditingProject(project)}
+                onDelete={() => setProjectToDelete(project)}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {isFormOpen && (
         <Modal title="New Project" onClose={() => setIsFormOpen(false)}>
@@ -188,6 +144,7 @@ function Projects() {
           />
         </Modal>
       )}
+
       {editingProject && (
         <Modal title="Edit Project" onClose={() => setEditingProject(null)}>
           <ProjectForm
@@ -199,6 +156,7 @@ function Projects() {
           />
         </Modal>
       )}
+
       {projectToDelete && (
         <ConfirmationDialog
           title="Delete project"
