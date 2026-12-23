@@ -12,7 +12,7 @@ function DashboardLayout() {
 
       <div className="lg:pl-[248px]">
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
-        <main className="p-4 sm:p-6">
+        <main className="p-4 sm:p-8">
           <Outlet />
         </main>
       </div>
