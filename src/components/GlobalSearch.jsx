@@ -84,7 +84,7 @@ function GlobalSearch() {
               type: "Client",
               title: client.name,
               subtitle: client.company,
-              to: "/clients",
+              to: `/clients/${client.id}`,
               icon: Users,
             })),
         ];

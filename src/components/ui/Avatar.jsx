@@ -1,4 +1,4 @@
-function Avatar({ name, image, size = "h-9 w-9" }) {
+function Avatar({ name, image, size = "h-9 w-9", textSize = "text-xs" }) {
   if (image) {
     return (
       <img
@@ -18,7 +18,7 @@ function Avatar({ name, image, size = "h-9 w-9" }) {
 
   return (
     <div
-      className={`${size} flex shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-highlight`}
+      className={`${size} flex shrink-0 items-center justify-center rounded-full bg-primary/15 ${textSize} font-semibold text-highlight`}
     >
       {initials}
     </div>

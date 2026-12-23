@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import useData from "../hooks/useData";
 import FilterChips from "../components/ui/FilterChips";
 import StatusBadge from "../components/ui/StatusBadge";
@@ -7,14 +8,22 @@ import Avatar from "../components/ui/Avatar";
 import LoadingState from "../components/ui/LoadingState";
 import ErrorState from "../components/ui/ErrorState";
 import Modal from "../components/ui/Modal";
+import ConfirmationDialog from "../components/ui/ConfirmationDialog";
 import ClientForm from "../components/ClientForm";
 
 function Clients() {
-  const { clients, setClients, clientsLoading, clientsError, reloadClients } =
-    useData();
+  const {
+    clients,
+    setClients,
+    projects,
+    clientsLoading,
+    clientsError,
+    reloadClients,
+  } = useData();
   const [sourceFilter, setSourceFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
+  const [clientToDelete, setClientToDelete] = useState(null);
 
   if (clientsLoading) {
     return <LoadingState message="Loading clients..." />;
@@ -46,6 +55,18 @@ function Clients() {
       ),
     );
     setEditingClient(null);
+  };
+
+  const clientProjectCount = clientToDelete
+    ? projects.filter((project) => project.clientId === clientToDelete.id)
+        .length
+    : 0;
+
+  const handleDeleteClient = () => {
+    setClients((prev) =>
+      prev.filter((client) => client.id !== clientToDelete.id),
+    );
+    setClientToDelete(null);
   };
 
   const sourceOptions = [
@@ -117,7 +138,12 @@ function Clients() {
                       <div className="flex items-center gap-3">
                         <Avatar name={client.name} image={client.image} />
                         <div>
-                          <p className="font-semibold">{client.name}</p>
+                          <Link
+                            to={`/clients/${client.id}`}
+                            className="font-semibold transition-colors hover:text-highlight"
+                          >
+                            {client.name}
+                          </Link>
                           <p className="text-muted">{client.email}</p>
                         </div>
                       </div>
@@ -129,13 +155,22 @@ function Clients() {
                       />
                     </td>
                     <td className="px-6 py-4">
-                      <button
-                        onClick={() => setEditingClient(client)}
-                        className="rounded-lg p-2 text-muted transition-colors hover:bg-white/10 hover:text-text"
-                        aria-label={`Edit ${client.name}`}
-                      >
-                        <Pencil size={16} />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setEditingClient(client)}
+                          className="rounded-lg p-2 text-muted transition-colors hover:bg-white/10 hover:text-text"
+                          aria-label={`Edit ${client.name}`}
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => setClientToDelete(client)}
+                          className="rounded-lg p-2 text-muted transition-colors hover:bg-red-500/15 hover:text-red-400"
+                          aria-label={`Delete ${client.name}`}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -164,6 +199,25 @@ function Clients() {
             onCancel={() => setEditingClient(null)}
           />
         </Modal>
+      )}
+      {clientToDelete && clientProjectCount > 0 && (
+        <ConfirmationDialog
+          title="Can't delete this client"
+          message={`${clientToDelete.name} has ${clientProjectCount} ${
+            clientProjectCount === 1 ? "project" : "projects"
+          }. Delete or reassign those projects first.`}
+          cancelLabel="Got it"
+          onCancel={() => setClientToDelete(null)}
+        />
+      )}
+
+      {clientToDelete && clientProjectCount === 0 && (
+        <ConfirmationDialog
+          title="Delete client"
+          message={`Are you sure you want to delete "${clientToDelete.name}"? This cannot be undone.`}
+          onConfirm={handleDeleteClient}
+          onCancel={() => setClientToDelete(null)}
+        />
       )}
     </div>
   );
