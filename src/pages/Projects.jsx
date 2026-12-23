@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import useData from "../hooks/useData";
-import SearchInput from "../components/ui/SearchInput";
 import FilterChips from "../components/ui/FilterChips";
 import Modal from "../components/ui/Modal";
 import ConfirmationDialog from "../components/ui/ConfirmationDialog";
@@ -11,7 +10,6 @@ import { projectStatuses } from "../data/constants";
 
 function Projects() {
   const { projects, setProjects, tasks, setTasks, clients } = useData();
-  const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
@@ -72,19 +70,14 @@ function Projects() {
     })),
   ];
 
-  const filteredProjects = projects.filter((project) => {
-    const matchesSearch = project.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All" || project.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
+  const filteredProjects =
+    statusFilter === "All"
+      ? projects
+      : projects.filter((project) => project.status === statusFilter);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterChips
           label="Filter by status"
           options={statusOptions}
@@ -92,27 +85,19 @@ function Projects() {
           onChange={setStatusFilter}
         />
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="sm:w-64">
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search projects..."
-            />
-          </div>
-          <button
-            onClick={() => setIsFormOpen(true)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition-colors hover:bg-secondary"
-          >
-            <Plus size={16} />
-            New project
-          </button>
-        </div>
+        <button
+          onClick={() => setIsFormOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-primary px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-secondary"
+        >
+          <Plus size={15} />
+          New project
+        </button>
       </div>
-
       {filteredProjects.length === 0 ? (
         <div className="card p-10 text-center text-sm text-muted">
-          No projects match your search.
+          {projects.length === 0
+            ? "No projects yet. Create your first one."
+            : "No projects with this status."}
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
