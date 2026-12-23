@@ -17,7 +17,7 @@ function Header({ onMenuClick }) {
   const title = pageTitles[`/${pathname.split("/")[1]}`] ?? "Nexa";
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-surface bg-bg/80 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-surface bg-bg/30 px-4 backdrop-blur sm:px-6">
       <button
         onClick={onMenuClick}
         className="rounded-lg p-2 text-muted hover:bg-surface hover:text-text lg:hidden"
@@ -25,9 +25,7 @@ function Header({ onMenuClick }) {
       >
         <Menu size={20} />
       </button>
-
       <h1 className="text-lg font-semibold">{title}</h1>
-
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <div className="relative hidden sm:block">
           <Search
