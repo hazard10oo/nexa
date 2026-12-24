@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Pencil, Plus } from "lucide-react";
 import useData from "../hooks/useData";
 import FilterChips from "../components/ui/FilterChips";
 import FilterDropdown from "../components/ui/FilterDropdown";
 import StatusBadge from "../components/ui/StatusBadge";
+import Modal from "../components/ui/Modal";
+import TaskForm from "../components/TaskForm";
 import { taskPriorities, taskStatuses } from "../data/constants";
 import { formatShortDate } from "../utils/formatDate";
 
@@ -12,6 +15,8 @@ function Tasks() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [priorityFilter, setPriorityFilter] = useState("All");
   const [projectFilter, setProjectFilter] = useState("All");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -23,6 +28,31 @@ function Tasks() {
     setTasks((prev) =>
       prev.map((task) => (task.id === taskId ? { ...task, status } : task)),
     );
+  };
+
+  const handleAddTask = (formValues) => {
+    const nextId = Math.max(0, ...tasks.map((task) => task.id)) + 1;
+
+    const newTask = {
+      ...formValues,
+      id: nextId,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+
+    setTasks((prev) => [newTask, ...prev]);
+    setStatusFilter("All");
+    setPriorityFilter("All");
+    setProjectFilter("All");
+    setIsFormOpen(false);
+  };
+
+  const handleEditTask = (formValues) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === editingTask.id ? { ...task, ...formValues } : task,
+      ),
+    );
+    setEditingTask(null);
   };
 
   const statusOptions = [
@@ -60,7 +90,7 @@ function Tasks() {
           onChange={setStatusFilter}
         />
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <FilterDropdown
             label="Filter by priority"
             allLabel="All priorities"
@@ -75,6 +105,15 @@ function Tasks() {
             onChange={setProjectFilter}
             options={projectOptions}
           />
+          <button
+            onClick={() => setIsFormOpen(true)}
+            disabled={projects.length === 0}
+            title={projects.length === 0 ? "Create a project first" : undefined}
+            className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-primary px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
+          >
+            <Plus size={15} />
+            New task
+          </button>
         </div>
       </div>
 
@@ -135,6 +174,13 @@ function Tasks() {
                         </option>
                       ))}
                     </select>
+                    <button
+                      onClick={() => setEditingTask(task)}
+                      className="rounded-lg p-2 text-muted transition-colors hover:bg-white/10 hover:text-text"
+                      aria-label={`Edit ${task.title}`}
+                    >
+                      <Pencil size={16} />
+                    </button>
                   </div>
                 </li>
               );
@@ -142,6 +188,28 @@ function Tasks() {
           </ul>
         )}
       </div>
+      {isFormOpen && (
+        <Modal title="New Task" onClose={() => setIsFormOpen(false)}>
+          <TaskForm
+            projects={projects}
+            submitLabel="Create task"
+            onSubmit={handleAddTask}
+            onCancel={() => setIsFormOpen(false)}
+          />
+        </Modal>
+      )}
+
+      {editingTask && (
+        <Modal title="Edit Task" onClose={() => setEditingTask(null)}>
+          <TaskForm
+            projects={projects}
+            initialValues={editingTask}
+            submitLabel="Save changes"
+            onSubmit={handleEditTask}
+            onCancel={() => setEditingTask(null)}
+          />
+        </Modal>
+      )}
     </div>
   );
 }
