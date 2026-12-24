@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Pencil, Plus } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import useData from "../hooks/useData";
 import FilterChips from "../components/ui/FilterChips";
 import FilterDropdown from "../components/ui/FilterDropdown";
 import StatusBadge from "../components/ui/StatusBadge";
 import Modal from "../components/ui/Modal";
+import ConfirmationDialog from "../components/ui/ConfirmationDialog";
 import TaskForm from "../components/TaskForm";
 import { taskPriorities, taskStatuses } from "../data/constants";
 import { formatShortDate } from "../utils/formatDate";
@@ -14,9 +15,15 @@ function Tasks() {
   const { tasks, setTasks, projects } = useData();
   const [statusFilter, setStatusFilter] = useState("All");
   const [priorityFilter, setPriorityFilter] = useState("All");
-  const [projectFilter, setProjectFilter] = useState("All");
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const projectFilter = searchParams.get("project") ?? "All";
+
+  const handleProjectFilterChange = (value) => {
+    setSearchParams(value === "All" ? {} : { project: value });
+  };
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -42,7 +49,7 @@ function Tasks() {
     setTasks((prev) => [newTask, ...prev]);
     setStatusFilter("All");
     setPriorityFilter("All");
-    setProjectFilter("All");
+    handleProjectFilterChange("All");
     setIsFormOpen(false);
   };
 
@@ -53,6 +60,11 @@ function Tasks() {
       ),
     );
     setEditingTask(null);
+  };
+
+  const handleDeleteTask = () => {
+    setTasks((prev) => prev.filter((task) => task.id !== taskToDelete.id));
+    setTaskToDelete(null);
   };
 
   const statusOptions = [
@@ -102,7 +114,7 @@ function Tasks() {
             label="Filter by project"
             allLabel="All projects"
             value={projectFilter}
-            onChange={setProjectFilter}
+            onChange={handleProjectFilterChange}
             options={projectOptions}
           />
           <button
@@ -174,13 +186,22 @@ function Tasks() {
                         </option>
                       ))}
                     </select>
-                    <button
-                      onClick={() => setEditingTask(task)}
-                      className="rounded-lg p-2 text-muted transition-colors hover:bg-white/10 hover:text-text"
-                      aria-label={`Edit ${task.title}`}
-                    >
-                      <Pencil size={16} />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setEditingTask(task)}
+                        className="rounded-lg p-2 text-muted transition-colors hover:bg-white/10 hover:text-text"
+                        aria-label={`Edit ${task.title}`}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        onClick={() => setTaskToDelete(task)}
+                        className="rounded-lg p-2 text-muted transition-colors hover:bg-red-500/15 hover:text-red-400"
+                        aria-label={`Delete ${task.title}`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 </li>
               );
@@ -209,6 +230,14 @@ function Tasks() {
             onCancel={() => setEditingTask(null)}
           />
         </Modal>
+      )}
+      {taskToDelete && (
+        <ConfirmationDialog
+          title="Delete task"
+          message={`Are you sure you want to delete "${taskToDelete.title}"? This cannot be undone.`}
+          onConfirm={handleDeleteTask}
+          onCancel={() => setTaskToDelete(null)}
+        />
       )}
     </div>
   );

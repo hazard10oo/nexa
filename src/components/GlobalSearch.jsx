@@ -69,7 +69,7 @@ function GlobalSearch() {
               subtitle:
                 projects.find((project) => project.id === task.projectId)
                   ?.name ?? "",
-              to: `/projects/${task.projectId}`,
+              to: `/tasks?project=${task.projectId}`,
               icon: CheckSquare,
             })),
           ...clients

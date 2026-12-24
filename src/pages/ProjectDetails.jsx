@@ -74,9 +74,17 @@ function ProjectDetails() {
       </section>
 
       <section className="rounded-xl border border-surface bg-card p-6">
-        <h2 className="text-base font-semibold">
-          Tasks ({projectTasks.length})
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold">
+            Tasks ({projectTasks.length})
+          </h2>
+          <Link
+            to={`/tasks?project=${project.id}`}
+            className="text-sm font-semibold text-secondary transition-colors hover:text-highlight"
+          >
+            Manage tasks
+          </Link>
+        </div>
 
         {projectTasks.length === 0 ? (
           <p className="mt-4 text-sm text-muted">
