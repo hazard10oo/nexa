@@ -8,6 +8,8 @@ import {
   X,
 } from "lucide-react";
 import Logo from "./Logo";
+import useData from "../hooks/useData";
+import { getInitials } from "../utils/getInitials";
 
 const navGroups = [
   {
@@ -28,6 +30,7 @@ const navGroups = [
 ];
 
 function Sidebar({ isOpen, onClose }) {
+  const { profile } = useData();
   return (
     <>
       {isOpen && (
@@ -104,11 +107,11 @@ function Sidebar({ isOpen, onClose }) {
         <div className="p-3">
           <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-secondary to-primary text-sm font-semibold text-white">
-              M
+              {getInitials(profile.name)}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">Mohamed</p>
-              <p className="text-xs text-muted">Admin</p>
+              <p className="truncate text-sm font-semibold">{profile.name}</p>
+              <p className="text-xs text-muted">{profile.role}</p>
             </div>
           </div>
         </div>

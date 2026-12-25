@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Bell, Menu, Settings } from "lucide-react";
 import GlobalSearch from "./GlobalSearch";
+import useData from "../hooks/useData";
+import { getInitials } from "../utils/getInitials";
 
 const pageTitles = {
   "/": "Dashboard",
@@ -12,6 +14,7 @@ const pageTitles = {
 };
 
 function Header({ onMenuClick }) {
+  const { profile } = useData();
   const { pathname } = useLocation();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
@@ -50,7 +53,7 @@ function Header({ onMenuClick }) {
             aria-haspopup="menu"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bg text-sm font-semibold">
-              M
+              {getInitials(profile.name)}
             </span>
           </button>
 
@@ -60,8 +63,8 @@ function Header({ onMenuClick }) {
               className="absolute right-0 mt-2 w-56 rounded-xl border border-white/[0.07] bg-card p-2 shadow-xl"
             >
               <div className="px-3 py-2">
-                <p className="text-sm font-medium">Mohamed</p>
-                <p className="text-xs text-muted">mohamed@nexa.app</p>
+                <p className="text-sm font-medium">{profile.name}</p>
+                <p className="truncate text-xs text-muted">{profile.email}</p>
               </div>
               <Link
                 to="/settings"

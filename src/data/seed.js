@@ -202,3 +202,9 @@ export const seedTasks = [
     createdAt: "2026-12-15",
   },
 ];
+
+export const defaultProfile = {
+  name: "Mohamed",
+  email: "mohamed@nexa.app",
+  role: "Admin",
+};

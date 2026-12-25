@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { DataContext } from "./DataContext";
 import useLocalStorage from "../hooks/useLocalStorage";
 import { fetchClients } from "../services/api";
-import { seedProjects, seedTasks } from "../data/seed";
+import { defaultProfile, seedProjects, seedTasks } from "../data/seed";
 
 function DataProvider({ children }) {
   const [projects, setProjects] = useLocalStorage(
@@ -10,6 +10,7 @@ function DataProvider({ children }) {
     seedProjects,
   );
   const [tasks, setTasks] = useLocalStorage("nexa-tasks", seedTasks);
+  const [profile, setProfile] = useLocalStorage("nexa-profile", defaultProfile);
   const [clients, setClients] = useLocalStorage("nexa-clients-v2", []);
   const [clientsFetched, setClientsFetched] = useLocalStorage(
     "nexa-clients-fetched",
@@ -62,6 +63,8 @@ function DataProvider({ children }) {
         setTasks,
         clients,
         setClients,
+        profile,
+        setProfile,
         clientsLoading,
         clientsError,
         reloadClients,
