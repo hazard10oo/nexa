@@ -1,75 +1,65 @@
-# React + TypeScript + Vite
+# Nexa - Business Management Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Nexa is a frontend-only SaaS dashboard for small teams to manage projects, tasks and clients. It is built as a portfolio piece with a focus on clean React architecture, a consistent design system and real interactions.
 
-Currently, two official plugins are available:
+**Live demo:** https://your-app.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Dashboard](./screenshots/dashboard.png)
+![Projects](./screenshots/projects.png)
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Dashboard with live statistics, recent projects, task donut chart and recent activity, all calculated from real data
+- Projects: card layout, status filter, create, edit, delete with confirmation, and a details page
+- Tasks: filters by status, priority and project, quick status change, overdue highlighting, create, edit and delete
+- Clients: loaded once from the DummyJSON API, plus local clients, with create, edit, delete and a details page
+- Global search across projects, tasks and clients (Ctrl/Cmd + K)
+- Notifications for overdue and upcoming deadlines
+- Editable profile, data export and reset to demo data
+- Form validation, toasts, loading, error and empty states
+- Fully responsive layout with a mobile drawer navigation
 
-## Expanding the ESLint configuration
+## Tech stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- React 19 with Vite
+- Tailwind CSS v4
+- React Router
+- Lucide icons
+- Fetch API with DummyJSON
+- localStorage for persistence
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## About the data
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Clients come from the DummyJSON `/users` endpoint on first load and are then stored locally.
+- DummyJSON does not save write operations, so everything you add or edit is saved in your browser only (localStorage).
+- Local and API clients are labelled in the clients table.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Getting started
 
+```bash
+git clone https://github.com/YOUR_USERNAME/nexa.git
+cd nexa
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Build for production:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run build
+npm run preview
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project structure
 
+```
+src/
+├── components/    reusable components (ui/ holds the design system pieces)
+├── context/       shared data and toast providers
+├── data/          seed data and constants
+├── hooks/         useLocalStorage, useData, useToast
+├── layouts/       dashboard layout
+├── pages/         one file per route
+├── services/      API calls
+└── utils/         date and helper functions
 ```
