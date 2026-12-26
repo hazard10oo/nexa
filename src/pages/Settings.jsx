@@ -1,17 +1,22 @@
 import { useState } from "react";
+import { Download, RotateCcw } from "lucide-react";
 import useData from "../hooks/useData";
+import useToast from "../hooks/useToast";
 import FormInput from "../components/ui/FormInput";
 import StatusBadge from "../components/ui/StatusBadge";
+import ConfirmationDialog from "../components/ui/ConfirmationDialog";
 import { getInitials } from "../utils/getInitials";
 
 function Settings() {
-  const { profile, setProfile } = useData();
+  const { profile, setProfile, projects, tasks, clients, resetData } =
+    useData();
+  const { showToast } = useToast();
   const [values, setValues] = useState({
     name: profile.name,
     email: profile.email,
   });
   const [errors, setErrors] = useState({});
-  const [isSaved, setIsSaved] = useState(false);
+  const [isResetOpen, setIsResetOpen] = useState(false);
 
   const hasChanges =
     values.name.trim() !== profile.name ||
@@ -20,7 +25,6 @@ function Settings() {
   const handleChange = (event) => {
     const { name, value } = event.target;
     setValues((prev) => ({ ...prev, [name]: value }));
-    setIsSaved(false);
   };
 
   const handleSubmit = (event) => {
@@ -49,7 +53,36 @@ function Settings() {
       name: values.name.trim(),
       email: values.email.trim(),
     }));
-    setIsSaved(true);
+    showToast("Profile updated");
+  };
+
+  const handleExport = () => {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      profile,
+      projects,
+      tasks,
+      clients,
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "nexa-data.json";
+    link.click();
+    URL.revokeObjectURL(url);
+
+    showToast("Data exported");
+  };
+
+  const handleReset = () => {
+    resetData();
+    setIsResetOpen(false);
+    showToast("Demo data restored");
   };
 
   return (
@@ -92,12 +125,7 @@ function Settings() {
             error={errors.email}
           />
 
-          <div className="flex items-center justify-end gap-4 pt-2">
-            {isSaved && (
-              <p role="status" className="text-sm text-emerald-300">
-                Profile updated
-              </p>
-            )}
+          <div className="flex justify-end pt-2">
             <button
               type="submit"
               disabled={!hasChanges}
@@ -108,6 +136,59 @@ function Settings() {
           </div>
         </form>
       </section>
+
+      <section className="card p-7">
+        <h2 className="text-xl font-bold">Data</h2>
+        <p className="mt-1 text-sm text-muted">
+          Clients are loaded once from the DummyJSON API. Everything you add or
+          edit is saved only in this browser, not on a server.
+        </p>
+
+        <ul className="mt-6 divide-y divide-white/[0.06]">
+          <li className="flex flex-wrap items-center justify-between gap-4 pb-5">
+            <div>
+              <p className="font-semibold">Export data</p>
+              <p className="text-sm text-muted">
+                Download projects, tasks, clients and profile as a JSON file.
+              </p>
+            </div>
+            <button
+              onClick={handleExport}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium transition-colors hover:bg-white/5"
+            >
+              <Download size={15} />
+              Export
+            </button>
+          </li>
+
+          <li className="flex flex-wrap items-center justify-between gap-4 pt-5">
+            <div>
+              <p className="font-semibold">Reset demo data</p>
+              <p className="text-sm text-muted">
+                Restore the demo projects and tasks and reload clients from the
+                API. Your profile is kept.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsResetOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 px-4 py-1.5 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/10"
+            >
+              <RotateCcw size={15} />
+              Reset
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      {isResetOpen && (
+        <ConfirmationDialog
+          title="Reset demo data"
+          message="This replaces all your projects, tasks and clients with the original demo data. This cannot be undone."
+          confirmLabel="Reset"
+          onConfirm={handleReset}
+          onCancel={() => setIsResetOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -54,6 +54,14 @@ function DataProvider({ children }) {
     setFetchAttempt((prev) => prev + 1);
   };
 
+  const resetData = () => {
+    setProjects(seedProjects);
+    setTasks(seedTasks);
+    setClients([]);
+    setClientsError(null);
+    setClientsFetched(false);
+  };
+
   return (
     <DataContext.Provider
       value={{
@@ -68,6 +76,7 @@ function DataProvider({ children }) {
         clientsLoading,
         clientsError,
         reloadClients,
+        resetData,
       }}
     >
       {children}

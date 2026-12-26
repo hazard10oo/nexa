@@ -6,7 +6,7 @@ import useData from "../hooks/useData";
 const isMac =
   typeof navigator !== "undefined" && /Mac/.test(navigator.userAgent);
 
-function GlobalSearch() {
+function GlobalSearch({ fullWidth = false, onNavigate }) {
   const { projects, tasks, clients } = useData();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -94,6 +94,7 @@ function GlobalSearch() {
     setQuery("");
     setIsOpen(false);
     inputRef.current?.blur();
+    onNavigate?.();
   };
 
   const handleInputKeyDown = (event) => {
@@ -126,16 +127,23 @@ function GlobalSearch() {
         placeholder="Search..."
         aria-label="Search"
         autoComplete="off"
-        className="h-10 w-72 rounded-xl border border-white/[0.07] bg-white/[0.03] pl-10 pr-16 text-sm text-text placeholder:text-muted focus:border-secondary/50 focus:outline-none"
+        autoFocus={fullWidth}
+        className={`h-10 rounded-xl border border-white/[0.07] bg-white/[0.03] pl-10 pr-16 text-sm text-text placeholder:text-muted focus:border-secondary/50 focus:outline-none ${
+          fullWidth ? "w-full" : "w-72"
+        }`}
       />
-      {query === "" && (
+      {query === "" && !fullWidth && (
         <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] text-muted">
           {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       )}
 
       {isOpen && text !== "" && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-[360px] rounded-xl border border-white/[0.07] bg-card p-2 shadow-xl">
+        <div
+          className={`absolute top-full z-30 mt-2 rounded-xl border border-white/[0.07] bg-card p-2 shadow-xl ${
+            fullWidth ? "left-0 right-0" : "right-0 w-[360px]"
+          }`}
+        >
           {results.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted">
               No results for "{query.trim()}"
