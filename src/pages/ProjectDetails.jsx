@@ -1,8 +1,9 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckSquare } from "lucide-react";
 import useData from "../hooks/useData";
 import StatusBadge from "../components/ui/StatusBadge";
 import ProgressBar from "../components/ui/ProgressBar";
+import EmptyState from "../components/ui/EmptyState";
 import { formatDate } from "../utils/formatDate";
 
 function ProjectDetails() {
@@ -13,11 +14,11 @@ function ProjectDetails() {
 
   if (!project) {
     return (
-      <div className="rounded-xl border border-surface bg-card p-8 text-center">
+      <div className="card p-8 text-center">
         <p className="text-muted">This project was not found.</p>
         <Link
           to="/projects"
-          className="mt-4 inline-block text-sm font-medium text-highlight hover:underline"
+          className="mt-4 inline-block text-sm font-semibold text-secondary transition-colors hover:text-highlight"
         >
           Back to projects
         </Link>
@@ -31,7 +32,16 @@ function ProjectDetails() {
   const details = [
     {
       label: "Client",
-      value: client ? `${client.name} - ${client.company}` : "Unknown client",
+      value: client ? (
+        <Link
+          to={`/clients/${client.id}`}
+          className="transition-colors hover:text-highlight"
+        >
+          {client.name} - {client.company}
+        </Link>
+      ) : (
+        "Unknown client"
+      ),
     },
     { label: "Start date", value: formatDate(project.startDate) },
     { label: "Due date", value: formatDate(project.dueDate) },
@@ -47,10 +57,10 @@ function ProjectDetails() {
         Back to projects
       </Link>
 
-      <section className="rounded-xl border border-surface bg-card p-6">
+      <section className="card p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold">{project.name}</h2>
+            <h2 className="text-2xl font-bold">{project.name}</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted">
               {project.description || "No description."}
             </p>
@@ -62,7 +72,7 @@ function ProjectDetails() {
           {details.map((item) => (
             <div key={item.label}>
               <dt className="text-xs text-muted">{item.label}</dt>
-              <dd className="mt-1 text-sm font-medium">{item.value}</dd>
+              <dd className="mt-1 text-sm font-semibold">{item.value}</dd>
             </div>
           ))}
         </dl>
@@ -73,11 +83,9 @@ function ProjectDetails() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-surface bg-card p-6">
+      <section className="card p-7">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">
-            Tasks ({projectTasks.length})
-          </h2>
+          <h2 className="text-xl font-bold">Tasks ({projectTasks.length})</h2>
           <Link
             to={`/tasks?project=${project.id}`}
             className="text-sm font-semibold text-secondary transition-colors hover:text-highlight"
@@ -87,23 +95,36 @@ function ProjectDetails() {
         </div>
 
         {projectTasks.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">
-            No tasks for this project yet.
-          </p>
+          <EmptyState
+            icon={CheckSquare}
+            title="No tasks yet"
+            message="Tasks you add to this project will show up here."
+          />
         ) : (
-          <ul className="mt-4 divide-y divide-surface">
+          <ul className="mt-5 divide-y divide-white/[0.06]">
             {projectTasks.map((task) => (
               <li
                 key={task.id}
-                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
               >
                 <div>
-                  <p className="text-sm font-medium">{task.title}</p>
+                  <p
+                    className={`text-sm font-semibold ${
+                      task.status === "Completed"
+                        ? "text-muted line-through"
+                        : ""
+                    }`}
+                  >
+                    {task.title}
+                  </p>
                   <p className="text-xs text-muted">
                     Due {formatDate(task.dueDate)}
                   </p>
                 </div>
-                <StatusBadge label={task.status} />
+                <div className="flex items-center gap-2">
+                  <StatusBadge label={task.priority} />
+                  <StatusBadge label={task.status} />
+                </div>
               </li>
             ))}
           </ul>

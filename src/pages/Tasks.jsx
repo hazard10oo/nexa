@@ -1,31 +1,35 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CheckSquare, Pencil, Plus, Trash2 } from "lucide-react";
 import useData from "../hooks/useData";
+import useToast from "../hooks/useToast";
 import FilterChips from "../components/ui/FilterChips";
 import FilterDropdown from "../components/ui/FilterDropdown";
 import StatusBadge from "../components/ui/StatusBadge";
 import Modal from "../components/ui/Modal";
 import ConfirmationDialog from "../components/ui/ConfirmationDialog";
+import EmptyState from "../components/ui/EmptyState";
 import TaskForm from "../components/TaskForm";
 import { taskPriorities, taskStatuses } from "../data/constants";
 import { formatShortDate } from "../utils/formatDate";
+import { getToday } from "../utils/getToday";
 
 function Tasks() {
   const { tasks, setTasks, projects } = useData();
+  const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState("All");
   const [priorityFilter, setPriorityFilter] = useState("All");
-  const [searchParams, setSearchParams] = useSearchParams();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
+
   const projectFilter = searchParams.get("project") ?? "All";
+  const today = getToday();
 
   const handleProjectFilterChange = (value) => {
     setSearchParams(value === "All" ? {} : { project: value });
   };
-
-  const today = new Date().toISOString().slice(0, 10);
 
   const getProjectName = (projectId) =>
     projects.find((project) => project.id === projectId)?.name ??
@@ -43,7 +47,7 @@ function Tasks() {
     const newTask = {
       ...formValues,
       id: nextId,
-      createdAt: new Date().toISOString().slice(0, 10),
+      createdAt: getToday(),
     };
 
     setTasks((prev) => [newTask, ...prev]);
@@ -51,6 +55,7 @@ function Tasks() {
     setPriorityFilter("All");
     handleProjectFilterChange("All");
     setIsFormOpen(false);
+    showToast("Task created");
   };
 
   const handleEditTask = (formValues) => {
@@ -60,11 +65,13 @@ function Tasks() {
       ),
     );
     setEditingTask(null);
+    showToast("Task updated");
   };
 
   const handleDeleteTask = () => {
     setTasks((prev) => prev.filter((task) => task.id !== taskToDelete.id));
     setTaskToDelete(null);
+    showToast("Task deleted");
   };
 
   const statusOptions = [
@@ -131,11 +138,19 @@ function Tasks() {
 
       <div className="card">
         {filteredTasks.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted">
-            {tasks.length === 0
-              ? "No tasks yet."
-              : "No tasks match these filters."}
-          </p>
+          <EmptyState
+            icon={CheckSquare}
+            title={
+              tasks.length === 0
+                ? "No tasks yet"
+                : "No tasks match these filters"
+            }
+            message={
+              tasks.length === 0
+                ? "Add a task to one of your projects to get started."
+                : "Try changing or clearing the filters."
+            }
+          />
         ) : (
           <ul className="divide-y divide-white/[0.06]">
             {filteredTasks.map((task) => {
@@ -209,6 +224,7 @@ function Tasks() {
           </ul>
         )}
       </div>
+
       {isFormOpen && (
         <Modal title="New Task" onClose={() => setIsFormOpen(false)}>
           <TaskForm
@@ -231,6 +247,7 @@ function Tasks() {
           />
         </Modal>
       )}
+
       {taskToDelete && (
         <ConfirmationDialog
           title="Delete task"

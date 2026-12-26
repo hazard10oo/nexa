@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Folder, Plus } from "lucide-react";
 import useData from "../hooks/useData";
+import useToast from "../hooks/useToast";
 import FilterChips from "../components/ui/FilterChips";
 import Modal from "../components/ui/Modal";
 import ConfirmationDialog from "../components/ui/ConfirmationDialog";
+import EmptyState from "../components/ui/EmptyState";
 import ProjectCard from "../components/ProjectCard";
 import ProjectForm from "../components/ProjectForm";
 import { projectStatuses } from "../data/constants";
+import { getToday } from "../utils/getToday";
 
 function Projects() {
   const { projects, setProjects, tasks, setTasks, clients } = useData();
+  const { showToast } = useToast();
   const [statusFilter, setStatusFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
@@ -33,11 +37,13 @@ function Projects() {
     const newProject = {
       ...formValues,
       id: nextId,
-      createdAt: new Date().toISOString().slice(0, 10),
+      createdAt: getToday(),
     };
 
     setProjects((prev) => [newProject, ...prev]);
+    setStatusFilter("All");
     setIsFormOpen(false);
+    showToast("Project created");
   };
 
   const handleEditProject = (formValues) => {
@@ -49,6 +55,7 @@ function Projects() {
       ),
     );
     setEditingProject(null);
+    showToast("Project updated");
   };
 
   const handleDeleteProject = () => {
@@ -59,6 +66,7 @@ function Projects() {
       prev.filter((task) => task.projectId !== projectToDelete.id),
     );
     setProjectToDelete(null);
+    showToast("Project deleted");
   };
 
   const statusOptions = [
@@ -93,11 +101,22 @@ function Projects() {
           New project
         </button>
       </div>
+
       {filteredProjects.length === 0 ? (
-        <div className="card p-10 text-center text-sm text-muted">
-          {projects.length === 0
-            ? "No projects yet. Create your first one."
-            : "No projects with this status."}
+        <div className="card">
+          <EmptyState
+            icon={Folder}
+            title={
+              projects.length === 0
+                ? "No projects yet"
+                : "No projects with this status"
+            }
+            message={
+              projects.length === 0
+                ? "Create your first project to start tracking progress."
+                : "Try another status filter."
+            }
+          />
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

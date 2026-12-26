@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Users } from "lucide-react";
 import useData from "../hooks/useData";
+import useToast from "../hooks/useToast";
 import FilterChips from "../components/ui/FilterChips";
 import StatusBadge from "../components/ui/StatusBadge";
 import Avatar from "../components/ui/Avatar";
 import LoadingState from "../components/ui/LoadingState";
 import ErrorState from "../components/ui/ErrorState";
+import EmptyState from "../components/ui/EmptyState";
 import Modal from "../components/ui/Modal";
 import ConfirmationDialog from "../components/ui/ConfirmationDialog";
 import ClientForm from "../components/ClientForm";
@@ -20,6 +22,7 @@ function Clients() {
     clientsError,
     reloadClients,
   } = useData();
+  const { showToast } = useToast();
   const [sourceFilter, setSourceFilter] = useState("All");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
@@ -46,6 +49,7 @@ function Clients() {
     setClients((prev) => [newClient, ...prev]);
     setSourceFilter("All");
     setIsFormOpen(false);
+    showToast("Client added");
   };
 
   const handleEditClient = (formValues) => {
@@ -55,6 +59,7 @@ function Clients() {
       ),
     );
     setEditingClient(null);
+    showToast("Client updated");
   };
 
   const clientProjectCount = clientToDelete
@@ -67,6 +72,7 @@ function Clients() {
       prev.filter((client) => client.id !== clientToDelete.id),
     );
     setClientToDelete(null);
+    showToast("Client deleted");
   };
 
   const sourceOptions = [
@@ -109,9 +115,11 @@ function Clients() {
 
       <div className="card">
         {filteredClients.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted">
-            No clients in this group yet.
-          </p>
+          <EmptyState
+            icon={Users}
+            title="No clients in this group"
+            message="Try another filter or add a new client."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
@@ -200,6 +208,7 @@ function Clients() {
           />
         </Modal>
       )}
+
       {clientToDelete && clientProjectCount > 0 && (
         <ConfirmationDialog
           title="Can't delete this client"
