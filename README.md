@@ -2,7 +2,7 @@
 
 Nexa is a frontend-only SaaS dashboard for small teams to manage projects, tasks and clients. It is built as a portfolio piece with a focus on clean React architecture, a consistent design system and real interactions.
 
-**Live demo:** https://your-app.vercel.app
+**Live demo:** https://nexa-nu-wheat.vercel.app
 
 ![Dashboard](./screenshots/dashboard.png)
 ![Projects](./screenshots/projects.png)
@@ -37,7 +37,7 @@ Nexa is a frontend-only SaaS dashboard for small teams to manage projects, tasks
 ## Getting started
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/nexa.git
+git clone https://github.com/hazard10oo/nexa.git
 cd nexa
 npm install
 npm run dev
